@@ -1,28 +1,22 @@
-name: Build Unity Project
+name: Get Unity License
 on:
   push:
-    branches: [ main ]
+    paths:
+      - '.github/workflows/activation.yml'
   workflow_dispatch:
 
 jobs:
-  buildForWindows:
+  activation:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: game-ci/unity-builder@v4
-        env:
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      - name: Request manual activation file
+        id: getManualLicenseFile
+        uses: game-ci/unity-request-activation-file@v2
         with:
           unityVersion: 2022.3.20f1
-          targetPlatform: StandaloneWindows64
-          buildName: NeonTokenClicker
-          buildMethod: BuildSetup.PrepareScene
 
-      - uses: actions/upload-artifact@v4
+      - name: Expose as artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: WindowsBuild
-          path: build/StandaloneWindows64
+          name: ManualActivationFile
+          path: ${{ steps.getManualLicenseFile.outputs.filePath }}
